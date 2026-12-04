@@ -9,20 +9,26 @@ const int altezzaSchermo = IMM2D_HEIGHT;
 const int larghezzaSchermo = IMM2D_WIDTH;
 
 #include "immediate2d.h"
-#include "keycredmgr.h"
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 // prototipo funzioni
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
-void movment(float& velocitaSalto);
-void shoot(int xProiettileIniziale);
+void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
+void shoot(int& xProiettileIniziale, bool& isfire);
 void drawLife();
 void animazioneMorte(int vita);
+void boss();
+
+
+
+
+
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 //variabili globali(cosi da non doverle passare come parametri alle funzioni) 
 //--------------------------------------------------------------------------------------------------------------------------------------------
+
 int x = 80;
 int y = 200;
 int altezzaRettangolo = 20;
@@ -36,9 +42,16 @@ int xVita = 180;
 int yVita = 20;
 int raggioVita = 8;
 int nVite = 2;
-bool isTerra = true;
 float gravita = 0.5f;
-bool isfire = false;
+int xBoss = 150;
+int yBoss = 200;
+int altezzaBoss = 30;
+int larghezzaBoss = 30;
+
+
+
+
+
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 // run
@@ -46,18 +59,22 @@ bool isfire = false;
 
 void run() {
 	
+	bool isfire = false;
 	int xProiettileIniziale = 0;
 	float velocitaSalto = 0;
 	int vita = 100;
+	bool sinstra1Destra0 = false;
+	bool isTerra = true;
 
 	while (true)
 	{
 		Clear();
 
-		movment(velocitaSalto);
-		shoot(xProiettileIniziale);
+		movment(velocitaSalto, isTerra, sinstra1Destra0);
+		shoot(xProiettileIniziale, isfire);
 		drawLife();
 		animazioneMorte(vita);
+		boss();
 
 		DrawRectangle(x, y, larghezzaRettangolo, altezzaRettangolo, Blue);
 
@@ -66,19 +83,26 @@ void run() {
 	}
 }
 
+
+
+
+
+
 //--------------------------------------------------------------------------------------------------------------------------------------------
 // dichiarazione funzioni
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
-void movment(float& velocitaSalto)
+void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 {
 	if (KeyDown('D') && x + larghezzaRettangolo < larghezzaSchermo)
 	{
 		x+=2;
+		sinstra1Destra0 = false;
 	}
 	if (KeyDown('A') && x > 0)
 	{
 		x-=2;
+		sinstra1Destra0 = true;
 	}
 
 	if (KeyDown(' ') && isTerra == true)
@@ -99,7 +123,7 @@ void movment(float& velocitaSalto)
 	}
 }
 
-void shoot(int xProiettileIniziale)
+void shoot(int& xProiettileIniziale, bool& isfire)
 {
 	if (KeyDown('K') && isfire == false)
 	{
@@ -109,11 +133,11 @@ void shoot(int xProiettileIniziale)
 		isfire = true;
 	}
 
-	if (xProiettile != (xProiettileIniziale + DistanzaProiettile) && isfire == true)
+	if (isfire == true)
 	{
 		DrawCircle(xProiettile, yProiettile, raggioProiettile, Red, LightRed);
 		xProiettile += 3;
-		if (xProiettile>= xProiettileIniziale + DistanzaProiettile)
+		if (xProiettile >= xProiettileIniziale + DistanzaProiettile)
 		{
 			isfire = false;
 		}
@@ -147,4 +171,7 @@ void animazioneMorte(int vita)
 		}
 	}
 }
+void boss() {
+	DrawRectangle(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss, Green);
 
+}
