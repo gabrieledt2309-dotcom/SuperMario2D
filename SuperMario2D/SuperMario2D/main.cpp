@@ -4,6 +4,7 @@ using namespace std;
 
 #define IMM2D_WIDTH 200
 #define IMM2D_HEIGHT 200
+//#define IMM2D_SCALE 1
 
 const int altezzaSchermo = IMM2D_HEIGHT;
 const int larghezzaSchermo = IMM2D_WIDTH;
@@ -14,6 +15,7 @@ const int larghezzaSchermo = IMM2D_WIDTH;
 // prototipo funzioni
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
+bool IsPlayerHitBoss();
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
 void shoot(int& xProiettileIniziale, bool& isfire);
 void drawLife();
@@ -94,10 +96,15 @@ void run() {
 
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 {
+	bool iphb;
+	iphb = IsPlayerHitBoss();
 	if (KeyDown('D') && x + larghezzaRettangolo < larghezzaSchermo)
 	{
-		x+=2;
-		sinstra1Destra0 = false;
+		if (iphb==false)
+		{
+			x += 2;
+			sinstra1Destra0 = false;
+		}
 	}
 	if (KeyDown('A') && x > 0)
 	{
@@ -174,4 +181,15 @@ void animazioneMorte(int vita)
 void boss() {
 	DrawRectangle(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss, Green);
 
+}
+bool IsPlayerHitBoss() {
+
+	if (x + larghezzaRettangolo >= xBoss && x + larghezzaRettangolo <= xBoss)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
 }
