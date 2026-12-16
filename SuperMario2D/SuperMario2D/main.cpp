@@ -15,7 +15,7 @@ const int larghezzaSchermo = IMM2D_WIDTH;
 // prototipo funzioni
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
-bool IsPlayerHitBoss();
+bool IsPlayerHitSomething(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto);
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
 void shoot(int& xProiettileIniziale, bool& isfire);
 void drawLife();
@@ -30,7 +30,8 @@ void boss();
 //--------------------------------------------------------------------------------------------------------------------------------------------
 //variabili globali(cosi da non doverle passare come parametri alle funzioni) 
 //--------------------------------------------------------------------------------------------------------------------------------------------
-
+Color c = Green;
+Color c2 = Red;
 int x = 80;
 int y = 200;
 int altezzaRettangolo = 20;
@@ -50,7 +51,9 @@ int yBoss = 200;
 int altezzaBoss = 30;
 int larghezzaBoss = 30;
 
-
+bool isTerra = true;
+float velocitaSalto = 0;
+bool sinstra1Destra0 = false;
 
 
 
@@ -63,14 +66,15 @@ void run() {
 	
 	bool isfire = false;
 	int xProiettileIniziale = 0;
-	float velocitaSalto = 0;
+
 	int vita = 100;
-	bool sinstra1Destra0 = false;
-	bool isTerra = true;
+	
+	
+
 
 	while (true)
 	{
-		Clear();
+		DrawRectangle(x, y, larghezzaRettangolo, altezzaRettangolo, Blue);
 
 		movment(velocitaSalto, isTerra, sinstra1Destra0);
 		shoot(xProiettileIniziale, isfire);
@@ -78,9 +82,11 @@ void run() {
 		animazioneMorte(vita);
 		boss();
 
-		DrawRectangle(x, y, larghezzaRettangolo, altezzaRettangolo, Blue);
-
 		Wait(16);
+
+		Clear();
+
+
 
 	}
 }
@@ -97,19 +103,16 @@ void run() {
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 {
 	bool iphb;
-	iphb = IsPlayerHitBoss();
+	iphb = IsPlayerHitSomething(xBoss, yBoss, larghezzaBoss, altezzaBoss);
 	if (KeyDown('D') && x + larghezzaRettangolo < larghezzaSchermo)
 	{
-		if (iphb==false)
-		{
 			x += 2;
 			sinstra1Destra0 = false;
-		}
 	}
 	if (KeyDown('A') && x > 0)
 	{
-		x-=2;
-		sinstra1Destra0 = true;
+			x -= 2;
+			sinstra1Destra0 = true;
 	}
 
 	if (KeyDown(' ') && isTerra == true)
@@ -182,14 +185,23 @@ void boss() {
 	DrawRectangle(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss, Green);
 
 }
-bool IsPlayerHitBoss() {
+bool IsPlayerHitSomething(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto) {
 
-	if (x + larghezzaRettangolo >= xBoss && x + larghezzaRettangolo <= xBoss)
+	DrawRectangle(120, 120, 5, 5, c2);
+	if (yOggetto <= y + altezzaRettangolo && y + altezzaRettangolo <= yOggetto + altezzaOggetto)
 	{
-		return true;
+		if (xOggetto<=x+larghezzaRettangolo&&sinstra1Destra0==false)
+		{
+			
+		}
+		if (xOggetto <= x + larghezzaRettangolo && sinstra1Destra0 == true)
+		{
+			DrawRectangle(120, 120, 5, 5, c);
+		}
 	}
-	else
+	if (xOggetto <= x + larghezzaRettangolo && x + larghezzaRettangolo <= xOggetto + larghezzaOggetto)
 	{
-		return false;
+				
 	}
+	return false;
 }
