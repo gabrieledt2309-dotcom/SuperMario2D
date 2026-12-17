@@ -6,8 +6,8 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 ## Roadmap dello sviluppo
 
 ### 1. Movimento
-- [ ] Movimento avanti e indietro
-- [ ] Salto
+- [x] Movimento avanti e indietro
+- [x] Salto
 - [ ] Gestione delle collisioni
 
 ### 2. Player Stats
