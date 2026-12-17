@@ -66,7 +66,6 @@ void run() {
 	
 	bool isfire = false;
 	int xProiettileIniziale = 0;
-
 	int vita = 100;
 	
 	
@@ -102,17 +101,23 @@ void run() {
 
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 {
-	bool iphb;
-	iphb = IsPlayerHitSomething(xBoss, yBoss, larghezzaBoss, altezzaBoss);
+	bool iphs = false;
+	iphs = IsPlayerHitSomething(xBoss, yBoss, larghezzaBoss, altezzaBoss);
 	if (KeyDown('D') && x + larghezzaRettangolo < larghezzaSchermo)
 	{
+		sinstra1Destra0 = false;
+		if (iphs==false)
+		{
 			x += 2;
-			sinstra1Destra0 = false;
+		}
 	}
 	if (KeyDown('A') && x > 0)
 	{
+		sinstra1Destra0 = true;
+		if (iphs == false) {
+
 			x -= 2;
-			sinstra1Destra0 = true;
+		}
 	}
 
 	if (KeyDown(' ') && isTerra == true)
@@ -188,20 +193,30 @@ void boss() {
 bool IsPlayerHitSomething(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto) {
 
 	DrawRectangle(120, 120, 5, 5, c2);
-	if (yOggetto <= y + altezzaRettangolo && y + altezzaRettangolo <= yOggetto + altezzaOggetto)
-	{
-		if (xOggetto<=x+larghezzaRettangolo&&sinstra1Destra0==false)
-		{
-			
-		}
-		if (xOggetto <= x + larghezzaRettangolo && sinstra1Destra0 == true)
-		{
-			DrawRectangle(120, 120, 5, 5, c);
-		}
-	}
+
 	if (xOggetto <= x + larghezzaRettangolo && x + larghezzaRettangolo <= xOggetto + larghezzaOggetto)
 	{
-				
+		DrawRectangle(120, 120, 5, 5, c);
+	}
+
+	if (yOggetto <= y + altezzaRettangolo &&
+		y <= yOggetto + altezzaOggetto)
+	{
+		if (sinstra1Destra0 == false)
+		{
+			if (xOggetto <= x + larghezzaRettangolo && xOggetto + larghezzaOggetto >= x + larghezzaRettangolo)
+			{
+				return true;
+			}
+		}
+
+		if (sinstra1Destra0 == true)
+		{
+			if (xOggetto + larghezzaOggetto >= x && xOggetto <= x)
+			{
+				return true;
+			}
+		}
 	}
 	return false;
 }
