@@ -17,9 +17,9 @@ const int larghezzaSchermo = IMM2D_WIDTH;
 
 bool IsPlayerHitSomething(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto);
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
-void shoot(int& xProiettileIniziale, bool& isfire);
+void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile);
 void drawLife();
-void animazioneMorte(int vita);
+void viteMario();
 void boss();
 
 
@@ -34,17 +34,17 @@ Color c = Green;
 Color c2 = Red;
 int x = 80;
 int y = 200;
-int altezzaRettangolo = 20;
-int larghezzaRettangolo = 20;
-int forzaSalto = -8;
-int DistanzaProiettile = 50;
+int altezzaRettangolo = 15;
+int larghezzaRettangolo = 15;
+int forzaSalto = -9;
+int DistanzaProiettile = 70;
 int xProiettile = x + larghezzaRettangolo / 2;
 int yProiettile = y - altezzaRettangolo / 2;
-int raggioProiettile = 5;
+int raggioProiettile = 3;
 int xVita = 180;
 int yVita = 20;
 int raggioVita = 8;
-int nVite = 2;
+int nVite = 1;
 float gravita = 0.5f;
 int xBoss = 150;
 int yBoss = 200;
@@ -57,7 +57,6 @@ bool sinstra1Destra0 = false;
 
 
 
-
 //--------------------------------------------------------------------------------------------------------------------------------------------
 // run
 //--------------------------------------------------------------------------------------------------------------------------------------------
@@ -66,8 +65,7 @@ void run() {
 	
 	bool isfire = false;
 	int xProiettileIniziale = 0;
-	int vita = 100;
-	
+	bool direzioneProiettile;
 	
 
 
@@ -76,9 +74,9 @@ void run() {
 		DrawRectangle(x, y, larghezzaRettangolo, altezzaRettangolo, Blue);
 
 		movment(velocitaSalto, isTerra, sinstra1Destra0);
-		shoot(xProiettileIniziale, isfire);
+		shoot(xProiettileIniziale, isfire, direzioneProiettile);
 		drawLife();
-		animazioneMorte(vita);
+		viteMario();
 		boss();
 
 		Wait(16);
@@ -105,14 +103,11 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	if (KeyDown('D') && x + larghezzaRettangolo < larghezzaSchermo)
 	{
 		x += 2;
+		sinstra1Destra0 = false;
 
 		if (IsPlayerHitSomething(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
 		{
 			x -= 2;
-		}
-		else
-		{
-			sinstra1Destra0 = false;
 		}
 	}
 
@@ -120,15 +115,13 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	if (KeyDown('A') && x > 0)
 	{
 		x -= 2;
+		sinstra1Destra0 = true;
 
 		if (IsPlayerHitSomething(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
 		{
 			x += 2;
 		}
-		else
-		{
-			sinstra1Destra0 = true;
-		}
+
 	}
 
 	bool sopraBoss = y + altezzaRettangolo == yBoss - altezzaBoss && x + larghezzaRettangolo > xBoss && x < xBoss + larghezzaBoss;
@@ -178,10 +171,11 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	}
 }
 
-void shoot(int& xProiettileIniziale, bool& isfire)
+void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile)
 {
 	if (KeyDown('K') && isfire == false)
 	{
+		direzioneProiettile = sinstra1Destra0;
 		xProiettileIniziale = x + larghezzaRettangolo / 2;
 		xProiettile = x + larghezzaRettangolo / 2;
 		yProiettile = y + altezzaRettangolo / 2;
@@ -191,8 +185,16 @@ void shoot(int& xProiettileIniziale, bool& isfire)
 	if (isfire == true)
 	{
 		DrawCircle(xProiettile, yProiettile, raggioProiettile, Red, LightRed);
-		xProiettile += 3;
-		if (xProiettile >= xProiettileIniziale + DistanzaProiettile)
+
+		if (direzioneProiettile == false)
+		{
+			xProiettile += 4;
+		}
+		else
+		{
+			xProiettile -= 4;
+		}
+		if (xProiettile >= xProiettileIniziale + DistanzaProiettile || xProiettile <= xProiettileIniziale - DistanzaProiettile)
 		{
 			isfire = false;
 		}
@@ -205,25 +207,15 @@ void drawLife()
 	DrawString(xVita - 4, yVita - 8, to_string(nVite).c_str(), "Arial", 10, Black);
 }
 
-void animazioneMorte(int vita)
+void viteMario()
 {
-	if (KeyDown('P'))
-	{
-		vita = 0;
-	}
-	if (vita <= 0)
+	if (LastKey() == 'p')
 	{
 		nVite--;
-		vita = 100;
-		if (nVite == 1)
-		{
-			altezzaRettangolo -= 10;
-			larghezzaRettangolo -= 10;
-		}
-		if (nVite == 0)
-		{
-			/////////
-		}
+	}
+	if (nVite == 0)
+	{
+		////////
 	}
 }
 void boss() {
