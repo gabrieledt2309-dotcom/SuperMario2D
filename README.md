@@ -8,7 +8,7 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 ### 1. Movimento
 - [x] Movimento avanti e indietro
 - [x] Salto
-- [ ] Gestione delle collisioni
+- [x] Gestione delle collisioni
 
 ### 2. Player Stats
 - [ ] Gestione delle vite
