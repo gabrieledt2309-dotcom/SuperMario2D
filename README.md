@@ -18,8 +18,8 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 - [ ] Visualizzazione delle vite
 
 ### 3. Attacco
-- [ ] Implementazione dei proiettili di fuoco
-- [ ] Movimento dei proiettili
+- [x] Implementazione dei proiettili di fuoco
+- [x] Movimento dei proiettili
 - [ ] Collisioni con i nemici
 
 ### 4. Boss
