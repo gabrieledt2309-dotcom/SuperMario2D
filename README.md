@@ -30,7 +30,7 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 - [ ] Morte di Mario
 
 ### 5. Mappa (zona finale)
-- [ ] Creazione del terreno
+- [x] Creazione del terreno
 - [ ] Creazione dello sfondo
 - [ ] Implementazione dei blocchi
 
