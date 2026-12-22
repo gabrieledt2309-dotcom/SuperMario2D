@@ -20,14 +20,13 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 ### 3. Attacco
 - [x] Implementazione dei proiettili di fuoco
 - [x] Movimento dei proiettili
-- [ ] Collisioni con i nemici
+- [x] Collisioni con il boss
 
 ### 4. Boss
-- [ ] Creazione del boss
-- [ ] Gestione della vita del boss
+- [x] Creazione del boss
+- [x] Gestione della vita del boss
 - [ ] Sistema di attacco
 - [ ] Gestione delle collisioni
-- [ ] Morte di Mario
 
 ### 5. Mappa (zona finale)
 - [x] Creazione del terreno
