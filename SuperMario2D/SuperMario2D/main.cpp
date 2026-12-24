@@ -20,7 +20,7 @@ int LARGHEZZABLOCCHI = 60;
 // prototipo funzioni
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
-bool isBulletHitBoss();
+bool isBulletHitPlayerOrEnemis(int xp, int yp, int r, int xPE, int yPE, int larghezzaPE, int altezzaPE);
 bool isPlayerHitBoss(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto);
 bool IsPlayerHitBlock(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto, int& bloccoColpito);
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
@@ -28,7 +28,8 @@ void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile);
 void drawLife();
 void viteMario();
 void boss();
-bool isBulletHitBlock();
+void bossAttack();
+bool isBulletHitBlock(int xp, int yp, int r);
 void drawMap();
 
 
@@ -58,8 +59,8 @@ int nVite = 1;
 float gravita = 0.5f;
 int xBoss = 800;
 int yBoss = 200;
-int altezzaBoss = 60;
-int larghezzaBoss = 60;
+int altezzaBoss = 120;
+int larghezzaBoss = 120;
 bool isTerra = true;
 float velocitaSalto = 0;
 float velocitaBoss = 0;
@@ -67,6 +68,13 @@ bool sinstra1Destra0 = false;
 bool bossIsTerra = false;
 int blocchiMappa = 12;
 int vitaBoss = 600;
+int xProiettileBoss = xBoss + larghezzaBoss / 2;
+int yProiettileBoss = yBoss - altezzaBoss / 2;
+bool isBossFire = false;
+int distanzaProiettileBoss = 400;
+int xProiettileBossIniziale = 0;
+int raggioProiettileBoss = 30;
+bool direzioneProiettileBossSinistra1Destra0 = true;
 
 int xBlocchi[MAXEL] = { 100, 160, 220, 340, 340, 340, 400, 400, 400, 460, 460, 460 };
 int yBlocchi[MAXEL] = { 765, 765, 765, 765, 825 ,885, 765, 825 ,885, 765, 825 ,885 };
@@ -227,12 +235,12 @@ void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile)
 
 	if (isfire == true)
 	{
-		if (isBulletHitBoss())
+		if (isBulletHitPlayerOrEnemis(xProiettile, yProiettile, raggioProiettile, xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
 		{
 			vitaBoss -= 10;
 			isfire = false;
 		}
-		else if (isBulletHitBlock())
+		else if (isBulletHitBlock(xProiettile, yProiettile, raggioProiettile))
 		{
 			isfire = false;
 		}
@@ -279,7 +287,7 @@ void viteMario()
 }
 
 void boss() {
-	DrawString(xBoss+larghezzaBoss/2-25, yBoss-100, to_string(vitaBoss).c_str(), "Arial", 20, White);
+	//DrawString(xBoss+larghezzaBoss/2-25, yBoss-100, to_string(vitaBoss).c_str(), "Arial", 20, White);
 	DrawRectangle(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, Green);
 	if (!bossIsTerra)
 	{
@@ -292,6 +300,7 @@ void boss() {
 		velocitaBoss = 0;
 		bossIsTerra = true;
 	}
+	bossAttack();
 }
 
 bool IsPlayerHitBlock(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto, int& bloccoColpito)
@@ -321,11 +330,11 @@ bool isPlayerHitBoss(int xOggetto, int yOggetto, int larghezzaOggetto, int altez
 	return false;
 }
 
-bool isBulletHitBlock()
+bool isBulletHitBlock(int xp, int yp, int r)
 {
 	for (int i = 0; i < blocchiMappa; i++)
 	{
-		if (xProiettile+raggioProiettile > xBlocchi[i] && xProiettile < xBlocchi[i] + LARGHEZZABLOCCHI && yProiettile+raggioProiettile > yBlocchi[i] && yProiettile < yBlocchi[i] + ALTEZZABLOCCHI)
+		if (xp + r > xBlocchi[i] && xp - r < xBlocchi[i] + LARGHEZZABLOCCHI && yp + r > yBlocchi[i] && yp - r < yBlocchi[i] + ALTEZZABLOCCHI)
 		{
 			return true;
 		}
@@ -333,9 +342,9 @@ bool isBulletHitBlock()
 	return false;
 }
 
-bool isBulletHitBoss()
+bool isBulletHitPlayerOrEnemis(int xp, int yp, int r, int xPE, int yPE, int larghezzaPE, int altezzaPE)
 {
-	if (xProiettile + raggioProiettile > xBoss && xProiettile < xBoss + larghezzaBoss && yProiettile + raggioProiettile > yBoss - altezzaBoss && yProiettile < yBoss)
+	if (xp + r > xPE && xp - r < xPE + larghezzaPE && yp + r > yPE && yp - r < yPE + altezzaPE)
 	{
 		return true;
 	}
@@ -351,3 +360,48 @@ void drawMap()
 	}
 }
 
+void bossAttack()
+{
+	bool playerInRange = xBoss - 300 <= x + larghezzaRettangolo && x + larghezzaRettangolo <= xBoss + larghezzaBoss + 300;
+	if (playerInRange && !isBossFire)
+	{
+		xProiettileBoss = xBoss + larghezzaBoss / 2;
+		yProiettileBoss = yBoss - altezzaBoss / 2;
+		xProiettileBossIniziale = xProiettileBoss;
+		isBossFire = true;
+		direzioneProiettileBossSinistra1Destra0 = x + larghezzaRettangolo <= xBoss + larghezzaBoss;
+	}
+
+	if (!isBossFire)
+	{
+		return;
+	}
+
+	if (isBulletHitBlock(xProiettileBoss, yProiettileBoss, raggioProiettileBoss))
+	{
+		isBossFire = false;
+		return;
+	}
+
+	if (isBulletHitPlayerOrEnemis(xProiettileBoss, yProiettileBoss, raggioProiettileBoss, x, y, larghezzaRettangolo, altezzaRettangolo))
+	{
+		isBossFire = false;
+		return;
+	}
+
+	DrawCircle(xProiettileBoss, yProiettileBoss, raggioProiettileBoss, Yellow, LightRed);
+
+	if (direzioneProiettileBossSinistra1Destra0)
+	{
+		xProiettileBoss -= 5;
+	}
+	else
+	{
+		xProiettileBoss += 5;
+	}
+
+	if (xProiettileBoss <= xProiettileBossIniziale - distanzaProiettileBoss || xProiettileBoss >= xProiettileBossIniziale + distanzaProiettileBoss)
+	{
+		isBossFire = false;
+	}
+}
