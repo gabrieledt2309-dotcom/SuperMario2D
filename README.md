@@ -12,6 +12,7 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 
 ### 2. Player Stats
 - [ ] Gestione delle vite
+- [ ] Gestione danno
 - [ ] Gestione delle dimensioni di Mario
 - [ ] Sistema di morte
 - [ ] Gestione del Game Over
@@ -25,7 +26,7 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 ### 4. Boss
 - [x] Creazione del boss
 - [x] Gestione della vita del boss
-- [ ] Sistema di attacco
+- [x] Sistema di attacco
 - [ ] Gestione delle collisioni
 
 ### 5. Mappa (zona finale)
