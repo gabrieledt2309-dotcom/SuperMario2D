@@ -29,6 +29,7 @@ void drawLife();
 void viteMario();
 void boss();
 void bossAttack();
+void bossMovment();
 bool isBulletHitBlock(int xp, int yp, int r);
 void drawMap();
 
@@ -75,6 +76,9 @@ int distanzaProiettileBoss = 400;
 int xProiettileBossIniziale = 0;
 int raggioProiettileBoss = 30;
 bool direzioneProiettileBossSinistra1Destra0 = true;
+int altezzaSaltoBoss = false;
+int forzaSaltoBoss = -12;
+int attesaSaltoBoss = 0;
 
 int xBlocchi[MAXEL] = { 100, 160, 220, 340, 340, 340, 400, 400, 400, 460, 460, 460 };
 int yBlocchi[MAXEL] = { 765, 765, 765, 765, 825 ,885, 765, 825 ,885, 765, 825 ,885 };
@@ -301,6 +305,7 @@ void boss() {
 		bossIsTerra = true;
 	}
 	bossAttack();
+	bossMovment();
 }
 
 bool IsPlayerHitBlock(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto, int& bloccoColpito)
@@ -403,5 +408,58 @@ void bossAttack()
 	if (xProiettileBoss <= xProiettileBossIniziale - distanzaProiettileBoss || xProiettileBoss >= xProiettileBossIniziale + distanzaProiettileBoss)
 	{
 		isBossFire = false;
+	}
+}
+
+void bossMovment() {
+	int centroMario = x + larghezzaRettangolo / 2;
+	int centroBoss = xBoss + larghezzaBoss / 2;
+	int distanzaPlayerBoss = centroMario - centroBoss;
+
+	if (xBoss - 300 <= x + larghezzaRettangolo && x + larghezzaRettangolo <= xBoss + larghezzaBoss + 300)
+	{
+		if (distanzaPlayerBoss <= 0)
+		{
+			xBoss -= 2;
+		}
+		else if (distanzaPlayerBoss >= 0)
+		{
+			xBoss += 2;
+		}
+
+		if (xBoss <= 0)
+		{
+			xBoss = 0;
+		}
+
+		if (xBoss + larghezzaBoss >= larghezzaSchermo)
+		{
+			xBoss = larghezzaSchermo - larghezzaBoss;
+		}
+	}
+
+	if (attesaSaltoBoss > 0)
+	{
+		attesaSaltoBoss--;
+	}
+
+	if (bossIsTerra && attesaSaltoBoss == 0 && xBoss - 300 <= x + larghezzaRettangolo && x + larghezzaRettangolo <= xBoss + larghezzaBoss + 300)
+	{
+		velocitaBoss = forzaSaltoBoss;
+		bossIsTerra = false;
+		attesaSaltoBoss = 120;
+	}
+
+	if (!bossIsTerra)
+	{
+		velocitaBoss += gravita;
+		yBoss += velocitaBoss;
+	}
+
+	if (yBoss>=altezzaSchermo-altezzaPavimento)
+	{
+		yBoss = altezzaSchermo - altezzaPavimento;
+		velocitaBoss = 0;
+		bossIsTerra = true;
 	}
 }
