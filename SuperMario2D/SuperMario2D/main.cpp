@@ -28,7 +28,7 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
 void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile);
 void drawLife();
 void viteMario();
-void boss();
+void boss(Image bossImage);
 void bossAttack();
 void bossMovment();
 bool isBulletHitBlock(int xp, int yp, int r);
@@ -102,6 +102,7 @@ void run() {
 	Image marioOpposto = LoadImage("marioOpposto.png");
 	Image marioSalto = LoadImage("marioSalto.png");
 	Image marioSaltoOpposto = LoadImage("marioSaltoOpposto.png");
+	Image bowser = LoadImage("bowser.png");
 
 
 	while (true)
@@ -115,7 +116,7 @@ void run() {
 			drawMario(mario, marioOpposto, marioSalto, marioSaltoOpposto);
 			movment(velocitaSalto, isTerra, sinstra1Destra0);
 			shoot(xProiettileIniziale, isfire, direzioneProiettile);
-			boss();
+			boss(bowser);
 
 		}
 		else
@@ -313,11 +314,11 @@ void viteMario()
 	}
 }
 
-void boss() {
+void boss(Image bossImage) {
 	DrawRectangle(larghezzaSchermo / 2 - 300, 40, vitaBoss, 20, Red);
 	DrawRectangle(larghezzaSchermo / 2 - 300, 40, 600, 20, Transparent, LightRed);
 	DrawString(larghezzaSchermo / 2-20, 35, to_string(vitaBoss).c_str(), "Arial", 20, White);
-	DrawRectangle(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, Green);
+	DrawImage(xBoss, yBoss - altezzaBoss, bossImage);
 	bossAttack();
 	bossMovment();
 }
