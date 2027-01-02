@@ -28,14 +28,14 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
 void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile);
 void drawLife();
 void viteMario();
-void boss(Image bossImage);
+void boss(Image bossImage, Image bowserOpposto);
 void bossAttack();
 void bossMovment();
 bool isBulletHitBlock(int xp, int yp, int r);
 void drawMap();
 void dannoMario();
 bool death();
-void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage, Image marioSaltoOppostoImage);
+void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage, Image marioSaltoOppostoImage, Image marioCorsaFrame1, Image marioCorsaFrame2, Image marioCorsaFrame1Opposto, Image marioCorsaFrame2Opposto);
 
 
 
@@ -78,6 +78,7 @@ int distanzaProiettileBoss = 400;
 int xProiettileBossIniziale = 0;
 int raggioProiettileBoss = 30;
 bool direzioneProiettileBossSinistra1Destra0 = true;
+bool direzioneBossSinistra1Destra0 = true;
 int altezzaSaltoBoss = false;
 int forzaSaltoBoss = -12;
 int attesaSaltoBoss = 0;
@@ -86,6 +87,8 @@ int invulnerabilitaMario = 0;
 bool isMarioDead = false;
 int attesaMovimentoBoss = 0;
 int centroMarioattesa = x + larghezzaRettangolo / 2;
+int attesaCambioFrame = 8;
+bool frameCorsa = false;
 
 int xBlocchi[MAXEL] = { 160, 220, 280, 400, 460, 460, 520, 520, 520, 640, 700, 840, 840, 840, 840, 900, 900, 900, 1080, 1140, 1140, 1200, 1200, 1380, 1440, 1500, 1560, 1620, 1620, 1680, 100, 160, 280, 340, 460, 520, 640, 700, 1080, 1260, 1440 };
 int yBlocchi[MAXEL] = { 825, 825, 825, 885, 885, 825, 885, 825, 765, 645, 645, 705, 765, 825, 885, 765, 825, 885, 885, 885, 825, 885, 825, 885, 885, 705, 705, 705, 885, 885, 645, 645, 465, 465, 285, 285, 405, 405, 645, 525, 405 };
@@ -103,6 +106,11 @@ void run() {
 	Image marioSalto = LoadImage("marioSalto.png");
 	Image marioSaltoOpposto = LoadImage("marioSaltoOpposto.png");
 	Image bowser = LoadImage("bowser.png");
+	Image bowserOpposto = LoadImage("bowserOpposto.png");
+	Image marioCorsaFrame1 = LoadImage("marioCorsaFrame1.png");
+	Image marioCorsaFrame2 = LoadImage("marioCorsaFrame2.png");
+	Image marioCorsaFrame1Opposto = LoadImage("marioCorsaFrame1Opposto.png");
+	Image marioCorsaFrame2Opposto = LoadImage("marioCorsaFrame2Opposto.png");
 
 
 	while (true)
@@ -113,10 +121,10 @@ void run() {
 			drawLife();
 
 			viteMario();
-			drawMario(mario, marioOpposto, marioSalto, marioSaltoOpposto);
+			drawMario(mario, marioOpposto, marioSalto, marioSaltoOpposto, marioCorsaFrame1, marioCorsaFrame2, marioCorsaFrame1Opposto, marioCorsaFrame2Opposto);
 			movment(velocitaSalto, isTerra, sinstra1Destra0);
 			shoot(xProiettileIniziale, isfire, direzioneProiettile);
-			boss(bowser);
+			boss(bowser, bowserOpposto);
 
 		}
 		else
@@ -184,7 +192,7 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 
 	for (int i = 0; i < blocchiMappa; i++)
 	{
-		if (y + altezzaRettangolo >= yBlocchi[i] && x + larghezzaRettangolo >= xBlocchi[i] &&x <= xBlocchi[i] + LARGHEZZABLOCCHI)
+		if (y + altezzaRettangolo >= yBlocchi[i] && x + larghezzaRettangolo >= xBlocchi[i] && x <= xBlocchi[i] + LARGHEZZABLOCCHI)
 		{
 			sopraBlocco = true;
 		}
@@ -204,9 +212,9 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	velocitaSalto += gravita;
 	y += velocitaSalto;
 
-	if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito) || isPlayerHitBoss(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss))
+	if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito) || isPlayerHitBoss(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
 	{
-		if (bloccoColpito==-1)
+		if (bloccoColpito == -1)
 		{
 			dannoMario();
 			if (velocitaSalto > 0)
@@ -226,12 +234,12 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 		{
 			if (velocitaSalto > 0)
 			{
-				y = yBlocchi[bloccoColpito]-altezzaRettangolo;
+				y = yBlocchi[bloccoColpito] - altezzaRettangolo;
 				isTerra = true;
 			}
 			else if (velocitaSalto < 0)
 			{
-				y = yBlocchi[bloccoColpito]+ALTEZZABLOCCHI;
+				y = yBlocchi[bloccoColpito] + ALTEZZABLOCCHI;
 				isTerra = false;
 			}
 
@@ -307,18 +315,25 @@ void drawLife()
 
 void viteMario()
 {
-	if (invulnerabilitaMario>0)
+	if (invulnerabilitaMario > 0)
 	{
-		DrawRectangle(x-2, y-2, larghezzaRettangolo + 5, altezzaRettangolo + 5, Yellow);
-		invulnerabilitaMario--;	
+		DrawRectangle(x - 2, y - 2, larghezzaRettangolo + 5, altezzaRettangolo + 5, Yellow);
+		invulnerabilitaMario--;
 	}
 }
 
-void boss(Image bossImage) {
+void boss(Image bossImage, Image bowserOpposto) {
 	DrawRectangle(larghezzaSchermo / 2 - 300, 40, vitaBoss, 20, Red);
 	DrawRectangle(larghezzaSchermo / 2 - 300, 40, 600, 20, Transparent, LightRed);
-	DrawString(larghezzaSchermo / 2-20, 35, to_string(vitaBoss).c_str(), "Arial", 20, White);
-	DrawImage(xBoss, yBoss - altezzaBoss, bossImage);
+	DrawString(larghezzaSchermo / 2 - 20, 35, to_string(vitaBoss).c_str(), "Arial", 20, White);
+	if (direzioneBossSinistra1Destra0)
+	{
+		DrawImage(xBoss, yBoss - altezzaBoss, bossImage);
+	}
+	else
+	{
+		DrawImage(xBoss, yBoss - altezzaBoss, bowserOpposto);
+	}
 	bossAttack();
 	bossMovment();
 }
@@ -464,7 +479,8 @@ void bossMovment() {
 		if (distanzaPlayerBoss <= 0)
 		{
 			xBoss -= 2;
-			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
+			direzioneBossSinistra1Destra0 = true;
+			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
 			{
 				xBoss += 2;
 			}
@@ -472,7 +488,8 @@ void bossMovment() {
 		else if (distanzaPlayerBoss >= 0)
 		{
 			xBoss += 2;
-			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss-altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
+			direzioneBossSinistra1Destra0 = false;
+			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
 			{
 				xBoss -= 2;
 			}
@@ -502,7 +519,7 @@ void bossMovment() {
 
 	bool sopraTerreno = yBoss >= altezzaSchermo - altezzaPavimento;
 
-	if (sopraBlocco==false && sopraTerreno == false)
+	if (sopraBlocco == false && sopraTerreno == false)
 	{
 		bossIsTerra = false;
 	}
@@ -526,12 +543,12 @@ void bossMovment() {
 
 		if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
 		{
-			if (velocitaBoss>0)
+			if (velocitaBoss > 0)
 			{
 				yBoss = yBlocchi[bloccoColpito];
 				bossIsTerra = true;
 			}
-			else if (velocitaBoss<0)
+			else if (velocitaBoss < 0)
 			{
 				yBoss = yBlocchi[bloccoColpito] + ALTEZZABLOCCHI + altezzaBoss;
 				bossIsTerra = false;
@@ -540,7 +557,7 @@ void bossMovment() {
 		}
 	}
 
-	if (yBoss>=altezzaSchermo-altezzaPavimento)
+	if (yBoss >= altezzaSchermo - altezzaPavimento)
 	{
 		yBoss = altezzaSchermo - altezzaPavimento;
 		velocitaBoss = 0;
@@ -567,23 +584,56 @@ bool death() {
 
 }
 
-void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage, Image marioSaltoOppostoImage) {
-	if (sinstra1Destra0)
+void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage, Image marioSaltoOppostoImage, Image marioCorsaFrame1, Image marioCorsaFrame2, Image marioCorsaFrame1Opposto, Image marioCorsaFrame2Opposto) {
+	bool isInMovimento = KeyDown('A') || KeyDown('D');
+	if (!isTerra)
 	{
-		if (!isTerra)
+		if (sinstra1Destra0)
 		{
 			DrawImage(x, y, marioSaltoOppostoImage);
 		}
 		else
 		{
-			DrawImage(x, y, marioOppostoImage);
+			DrawImage(x, y, marioSaltoImage);
+		}
+	}
+	else if (isInMovimento)
+	{
+		attesaCambioFrame--;
+		if (attesaCambioFrame <= 0)
+		{
+			frameCorsa = !frameCorsa;
+			attesaCambioFrame = 8;
+		}
+
+		if (sinstra1Destra0)
+		{
+			if (frameCorsa)
+			{
+				DrawImage(x, y, marioCorsaFrame1Opposto);
+			}
+			else
+			{
+				DrawImage(x, y, marioCorsaFrame2Opposto);
+			}
+		}
+		else
+		{
+			if (frameCorsa)
+			{
+				DrawImage(x, y, marioCorsaFrame1);
+			}
+			else
+			{
+				DrawImage(x, y, marioCorsaFrame2);
+			}
 		}
 	}
 	else
 	{
-		if (!isTerra)
+		if (sinstra1Destra0)
 		{
-			DrawImage(x, y, marioSaltoImage);
+			DrawImage(x, y, marioOppostoImage);
 		}
 		else
 		{
