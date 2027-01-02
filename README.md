@@ -37,7 +37,7 @@ Progetto di sviluppo di un videogioco platform 2D ispirato a Super Mario. L'obie
 
 ### 6. Oggetti
 - [ ] Implementazione dei Power-Up
-- [ ] Sistema di raccolta delle monete
+- [x] Sistema di raccolta delle monete
 
 ### 7. HUD
 - [ ] Visualizzazione delle monete
