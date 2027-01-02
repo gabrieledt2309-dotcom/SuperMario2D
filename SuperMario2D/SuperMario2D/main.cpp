@@ -1,4 +1,6 @@
 using namespace std;
+#include <cstdlib>
+#include <ctime>
 
 #define IMM2D_IMPLEMENTATION
 
@@ -23,7 +25,7 @@ const int LARGHEZZABLOCCHI = 60;
 
 bool isBulletHitPlayerOrEnemis(int xp, int yp, int r, int xPE, int yPE, int larghezzaPE, int altezzaPE);
 bool isPlayerHitBoss(int xOggetto, int yOggetto, int larghezzaOggetto, int altezzaOggetto);
-bool IsPlayerOrEnemisHitBlock(int xPE, int yPE, int larghezzaPE, int altezzaPE, int& bloccoColpito);
+bool IsPlayerOrEnemisHitBlock(int xPE, int yPE, int larghezzaPE, int altezzaPE, int& bloccoColpito, int xB[], int yB[], int nEl);
 void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0);
 void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile);
 void drawLife();
@@ -31,11 +33,14 @@ void viteMario();
 void boss(Image bossImage, Image bowserOpposto);
 void bossAttack();
 void bossMovment();
-bool isBulletHitBlock(int xp, int yp, int r);
-void drawMap();
+bool isBulletHitBlock(int xp, int yp, int r, int xB[], int yB[], int nEl);
+void drawMap(Image blocchi, Image pavimento);
 void dannoMario();
 bool death();
 void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage, Image marioSaltoOppostoImage, Image marioCorsaFrame1, Image marioCorsaFrame2, Image marioCorsaFrame1Opposto, Image marioCorsaFrame2Opposto);
+void misteryBlock(int powerUp[], Image mistery, Image misteryUsato);
+void drawCoin();
+
 
 
 
@@ -69,7 +74,6 @@ float velocitaSalto = 0;
 float velocitaBoss = 0;
 bool sinstra1Destra0 = false;
 bool bossIsTerra = false;
-int blocchiMappa = 41;
 int vitaBoss = 600;
 int xProiettileBoss = xBoss + larghezzaBoss / 2;
 int yProiettileBoss = yBoss - altezzaBoss / 2;
@@ -89,15 +93,33 @@ int attesaMovimentoBoss = 0;
 int centroMarioattesa = x + larghezzaRettangolo / 2;
 int attesaCambioFrame = 8;
 bool frameCorsa = false;
+bool bloccoMisteryColpito = false;
+int xDrawMonete = larghezzaSchermo - 200;
+int yDrawMonete = 80;
+int raggioDrawMonete = 30;
 
-int xBlocchi[MAXEL] = { 160, 220, 280, 400, 460, 460, 520, 520, 520, 640, 700, 840, 840, 840, 840, 900, 900, 900, 1080, 1140, 1140, 1200, 1200, 1380, 1440, 1500, 1560, 1620, 1620, 1680, 100, 160, 280, 340, 460, 520, 640, 700, 1080, 1260, 1440 };
-int yBlocchi[MAXEL] = { 825, 825, 825, 885, 885, 825, 885, 825, 765, 645, 645, 705, 765, 825, 885, 765, 825, 885, 885, 885, 825, 885, 825, 885, 885, 705, 705, 705, 885, 885, 645, 645, 465, 465, 285, 285, 405, 405, 645, 525, 405 };
+int blocchiMappa = 40;
+int xBlocchi[MAXEL] = { 160, 220, 280, 400, 460, 460, 520, 520, 520, 640, 700, 840, 840, 840, 840, 900, 900, 900, 1080, 1140, 1140, 1200, 1200, 1380, 1440, 1500, 1560, 1620, 1620, 1680, 100, 160, 280, 340, 460, 520, 640,  1080, 1260, 1440 };
+int yBlocchi[MAXEL] = { 825, 825, 825, 885, 885, 825, 885, 825, 765, 645, 645, 705, 765, 825, 885, 765, 825, 885, 885, 885, 825, 885, 825, 885, 885, 705, 705, 705, 885, 885, 645, 645, 465, 465, 285, 285, 405,  645, 525, 405 };
+int xMisteryBlocchi[MAXEL] = { 520, 700 };
+int yMisteryBlocchi[MAXEL] = { 105, 405 };
+bool misteryColpito[MAXEL] = { false, false };
+int blocchiMistery = 2;
+bool superMario = false;
+
+int xOggetti;
+int yOggetti;
+int larghezzaOggetti = 20;
+int altezzaOggetti = 20;
+int nMonete = 0;
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 // run
 //--------------------------------------------------------------------------------------------------------------------------------------------
 
 void run() {
+	srand(time(NULL));
+	int powerUp[2] = { (rand() % 3) + 1, (rand() % 3) + 1};
 	bool isfire = false;
 	int xProiettileIniziale = 0;
 	bool direzioneProiettile;
@@ -111,13 +133,19 @@ void run() {
 	Image marioCorsaFrame2 = LoadImage("marioCorsaFrame2.png");
 	Image marioCorsaFrame1Opposto = LoadImage("marioCorsaFrame1Opposto.png");
 	Image marioCorsaFrame2Opposto = LoadImage("marioCorsaFrame2Opposto.png");
+	Image blocchi = LoadImage("blocchi.png");
+	Image pavimento = LoadImage("pavimento.png");
+	Image mistery = LoadImage("mistery.png");
+	Image misteryUsato = LoadImage("misteryUsato.png");
 
 
 	while (true)
 	{
 		if (!death())
 		{
-			drawMap();
+			drawMap(blocchi, pavimento);
+			misteryBlock(powerUp, mistery, misteryUsato);
+			drawCoin();
 			drawLife();
 
 			viteMario();
@@ -157,7 +185,7 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 		x += velocitaMario;
 		sinstra1Destra0 = false;
 
-		if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito))
+		if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa)||IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito, xMisteryBlocchi, yMisteryBlocchi, blocchiMappa))
 		{
 			x -= velocitaMario;
 		}
@@ -174,7 +202,7 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 		x -= velocitaMario;
 		sinstra1Destra0 = true;
 
-		if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito))
+		if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa)||IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito, xMisteryBlocchi, yMisteryBlocchi, blocchiMappa))
 		{
 			x += velocitaMario;
 		}
@@ -183,7 +211,6 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 			dannoMario();
 			x += velocitaMario;
 		}
-
 	}
 
 	bool sopraBoss = y + altezzaRettangolo >= yBoss - altezzaBoss && x + larghezzaRettangolo > xBoss && x < xBoss + larghezzaBoss;
@@ -193,6 +220,14 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	for (int i = 0; i < blocchiMappa; i++)
 	{
 		if (y + altezzaRettangolo >= yBlocchi[i] && x + larghezzaRettangolo >= xBlocchi[i] && x <= xBlocchi[i] + LARGHEZZABLOCCHI)
+		{
+			sopraBlocco = true;
+		}
+	}
+
+	for (int i = 0; i < blocchiMistery; i++)
+	{
+		if (y + altezzaRettangolo >= yMisteryBlocchi[i] && x + larghezzaRettangolo >= xMisteryBlocchi[i] && x <= xMisteryBlocchi[i] + LARGHEZZABLOCCHI)
 		{
 			sopraBlocco = true;
 		}
@@ -212,39 +247,54 @@ void movment(float& velocitaSalto, bool& isTerra, bool& sinstra1Destra0)
 	velocitaSalto += gravita;
 	y += velocitaSalto;
 
-	if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito) || isPlayerHitBoss(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
+	if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo, altezzaRettangolo, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa))
 	{
-		if (bloccoColpito == -1)
+		if (velocitaSalto > 0)
 		{
-			dannoMario();
-			if (velocitaSalto > 0)
-			{
-				y = yBoss - altezzaBoss - altezzaRettangolo;
-				isTerra = true;
-			}
-			else if (velocitaSalto < 0)
-			{
-				y = yBoss;
-				isTerra = false;
-			}
-
-			velocitaSalto = 0;
+			y = yBlocchi[bloccoColpito] - altezzaRettangolo;
+			isTerra = true;
 		}
-		else
+		else if (velocitaSalto < 0)
 		{
-			if (velocitaSalto > 0)
-			{
-				y = yBlocchi[bloccoColpito] - altezzaRettangolo;
-				isTerra = true;
-			}
-			else if (velocitaSalto < 0)
-			{
-				y = yBlocchi[bloccoColpito] + ALTEZZABLOCCHI;
-				isTerra = false;
-			}
-
-			velocitaSalto = 0;
+			y = yBlocchi[bloccoColpito] + ALTEZZABLOCCHI;
+			isTerra = false;
 		}
+
+		velocitaSalto = 0;
+	}
+	else if (IsPlayerOrEnemisHitBlock(x, y, larghezzaRettangolo,altezzaRettangolo, bloccoColpito,xMisteryBlocchi, yMisteryBlocchi, blocchiMistery))
+	{
+		if (velocitaSalto > 0)
+		{
+			y = yMisteryBlocchi[bloccoColpito] - altezzaRettangolo;
+			isTerra = true;
+		}
+		else if (velocitaSalto < 0)
+		{
+			y = yMisteryBlocchi[bloccoColpito] + ALTEZZABLOCCHI;
+			isTerra = false;
+			bloccoMisteryColpito = true;
+			misteryColpito[bloccoColpito] = true;
+		}
+
+		velocitaSalto = 0;
+	}
+	else if (isPlayerHitBoss(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss))
+	{
+		dannoMario();
+
+		if (velocitaSalto > 0)
+		{
+			y = yBoss - altezzaBoss - altezzaRettangolo;
+			isTerra = true;
+		}
+		else if (velocitaSalto < 0)
+		{
+			y = yBoss;
+			isTerra = false;
+		}
+
+		velocitaSalto = 0;
 	}
 
 	if (y + altezzaRettangolo >= altezzaSchermo - altezzaPavimento)
@@ -279,7 +329,7 @@ void shoot(int& xProiettileIniziale, bool& isfire, bool& direzioneProiettile)
 			vitaBoss -= 10;
 			isfire = false;
 		}
-		else if (isBulletHitBlock(xProiettile, yProiettile, raggioProiettile))
+		else if (isBulletHitBlock(xProiettile, yProiettile, raggioProiettile, xBlocchi, yBlocchi, blocchiMappa)||isBulletHitBlock(xProiettile, yProiettile, raggioProiettile, xMisteryBlocchi, yMisteryBlocchi, blocchiMistery))
 		{
 			isfire = false;
 		}
@@ -323,30 +373,33 @@ void viteMario()
 }
 
 void boss(Image bossImage, Image bowserOpposto) {
-	DrawRectangle(larghezzaSchermo / 2 - 300, 40, vitaBoss, 20, Red);
-	DrawRectangle(larghezzaSchermo / 2 - 300, 40, 600, 20, Transparent, LightRed);
-	DrawString(larghezzaSchermo / 2 - 20, 35, to_string(vitaBoss).c_str(), "Arial", 20, White);
-	if (direzioneBossSinistra1Destra0)
+	if (vitaBoss>0)
 	{
-		DrawImage(xBoss, yBoss - altezzaBoss, bossImage);
+		DrawRectangle(larghezzaSchermo / 2 - 300, 40, vitaBoss, 20, Red);
+		DrawRectangle(larghezzaSchermo / 2 - 300, 40, 600, 20, Transparent, LightRed);
+		DrawString(larghezzaSchermo / 2 - 20, 35, to_string(vitaBoss).c_str(), "Arial", 20, White);
+		if (direzioneBossSinistra1Destra0)
+		{
+			DrawImage(xBoss, yBoss - altezzaBoss, bossImage);
+		}
+		else
+		{
+			DrawImage(xBoss, yBoss - altezzaBoss, bowserOpposto);
+		}
+		bossAttack();
+		bossMovment();
 	}
-	else
-	{
-		DrawImage(xBoss, yBoss - altezzaBoss, bowserOpposto);
-	}
-	bossAttack();
-	bossMovment();
 }
 
-bool IsPlayerOrEnemisHitBlock(int xPE, int yPE, int larghezzaPE, int altezzaPE, int& bloccoColpito)
+bool IsPlayerOrEnemisHitBlock(int xPE, int yPE, int larghezzaPE, int altezzaPE, int& bloccoColpito, int xB[], int yB[], int nEl)
 {
 	// Verifica sovrapposizione
 
 	bloccoColpito = -1;
 
-	for (int i = 0; i < blocchiMappa; i++)
+	for (int i = 0; i < nEl; i++)
 	{
-		if (xPE + larghezzaPE > xBlocchi[i] && xPE < xBlocchi[i] + LARGHEZZABLOCCHI && yPE + altezzaPE > yBlocchi[i] && yPE < yBlocchi[i] + ALTEZZABLOCCHI)
+		if (xPE + larghezzaPE > xB[i] && xPE < xB[i] + LARGHEZZABLOCCHI && yPE + altezzaPE > yB[i] && yPE < yB[i] + ALTEZZABLOCCHI)
 		{
 			bloccoColpito = i;
 			return true;
@@ -365,11 +418,11 @@ bool isPlayerHitBoss(int xOggetto, int yOggetto, int larghezzaOggetto, int altez
 	return false;
 }
 
-bool isBulletHitBlock(int xp, int yp, int r)
+bool isBulletHitBlock(int xp, int yp, int r, int xB[], int yB[], int nEl)
 {
-	for (int i = 0; i < blocchiMappa; i++)
+	for (int i = 0; i < nEl; i++)
 	{
-		if (xp + r > xBlocchi[i] && xp - r < xBlocchi[i] + LARGHEZZABLOCCHI && yp + r > yBlocchi[i] && yp - r < yBlocchi[i] + ALTEZZABLOCCHI)
+		if (xp + r > xB[i] && xp - r < xB[i] + LARGHEZZABLOCCHI && yp + r > yB[i] && yp - r < yB[i] + ALTEZZABLOCCHI)
 		{
 			return true;
 		}
@@ -386,12 +439,12 @@ bool isBulletHitPlayerOrEnemis(int xp, int yp, int r, int xPE, int yPE, int larg
 	return false;
 }
 
-void drawMap()
+void drawMap(Image blocchi, Image pavimento)
 {
-	DrawRectangle(0, altezzaSchermo - altezzaPavimento, larghezzaPavimento, altezzaPavimento, Brown);
+	DrawImage(0, altezzaSchermo - altezzaPavimento, pavimento);
 	for (int i = 0; i < blocchiMappa; i++)
 	{
-		DrawRectangle(xBlocchi[i], yBlocchi[i], ALTEZZABLOCCHI, LARGHEZZABLOCCHI, Brown);
+		DrawImage(xBlocchi[i], yBlocchi[i], blocchi);
 	}
 }
 
@@ -429,7 +482,7 @@ void bossAttack()
 		return;
 	}
 
-	if (isBulletHitBlock(xProiettileBoss, yProiettileBoss, raggioProiettileBoss))
+	if (isBulletHitBlock(xProiettileBoss, yProiettileBoss, raggioProiettileBoss, xBlocchi, yBlocchi, blocchiMappa)||isBulletHitBlock(xProiettileBoss, yProiettileBoss, raggioProiettileBoss, xMisteryBlocchi, yMisteryBlocchi, blocchiMistery))
 	{
 		isBossFire = false;
 		return;
@@ -480,7 +533,7 @@ void bossMovment() {
 		{
 			xBoss -= 2;
 			direzioneBossSinistra1Destra0 = true;
-			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
+			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa))
 			{
 				xBoss += 2;
 			}
@@ -489,7 +542,7 @@ void bossMovment() {
 		{
 			xBoss += 2;
 			direzioneBossSinistra1Destra0 = false;
-			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
+			if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa))
 			{
 				xBoss -= 2;
 			}
@@ -541,7 +594,7 @@ void bossMovment() {
 		velocitaBoss += gravita;
 		yBoss += velocitaBoss;
 
-		if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito))
+		if (IsPlayerOrEnemisHitBlock(xBoss, yBoss - altezzaBoss, larghezzaBoss, altezzaBoss, bloccoColpito, xBlocchi, yBlocchi, blocchiMappa))
 		{
 			if (velocitaBoss > 0)
 			{
@@ -640,4 +693,47 @@ void drawMario(Image marioImage, Image marioOppostoImage, Image marioSaltoImage,
 			DrawImage(x, y, marioImage);
 		}
 	}
+}
+
+void misteryBlock(int powerUp[], Image mistery, Image misteryUsato) {
+
+	for (int i = 0; i < blocchiMistery; i++)
+	{
+		if (misteryColpito[i] == true)
+		{
+			xOggetti = xMisteryBlocchi[i] + 20;
+			yOggetti = yMisteryBlocchi[i] - 20;
+			DrawImage(xMisteryBlocchi[i], yMisteryBlocchi[i], misteryUsato);
+			if (powerUp[i] == 1)
+			{
+				DrawRectangle(xOggetti, yOggetti, larghezzaOggetti, altezzaOggetti, Red);
+			}
+			if (powerUp[i] == 2 || powerUp[i] == 3)
+			{
+				DrawRectangle(xOggetti, yOggetti, larghezzaOggetti, altezzaOggetti, Yellow);
+			}
+
+			if (powerUp[i] != 0 && x + larghezzaRettangolo > xOggetti && x < xOggetti + larghezzaOggetti && y + altezzaRettangolo > yOggetti && y < yOggetti + altezzaOggetti)
+			{
+				if (powerUp[i] == 1)
+				{
+					superMario = true;
+				}
+				else if (powerUp[i] == 2 || powerUp[i] == 3)
+				{
+					nMonete++;
+				}
+				powerUp[i] = 0;
+			}
+		}
+		else
+		{
+			DrawImage(xMisteryBlocchi[i], yMisteryBlocchi[i], mistery);
+		}
+	}
+}
+
+void drawCoin(){
+	DrawCircle(xDrawMonete, yDrawMonete, raggioDrawMonete, Yellow, Brown);
+	DrawString(xDrawMonete - 16, yDrawMonete - 22, to_string(nMonete).c_str(), "Arial", 30, Black);
 }
